@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIPMAS Early Warning — Intro</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#1a0f08; font-family:'Segoe UI',system-ui,sans-serif; }
+  #stage { position:relative; width:100%; height:100%; display:flex; align-items:center; justify-content:center; }
+
+  .glow { position:absolute; border-radius:50%; filter:blur(120px); opacity:.25; }
+  .g1 { width:60vmax; height:60vmax; background:#D4621A; top:-20%; left:-15%; }
+  .g2 { width:50vmax; height:50vmax; background:#F4AE52; bottom:-25%; right:-10%; opacity:.15; }
+
+  .scene { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; opacity:0; transition:opacity .9s cubic-bezier(.4,0,.2,1); }
+  .scene.active { opacity:1; }
+
+  /* ── Scene 0: 4 logo partner ── */
+  .logos-top { font-size:3.4vmin; font-weight:800; letter-spacing:.28em; color:#fff; text-transform:uppercase; margin-bottom:5vmin; opacity:0; transform:translateY(24px); text-align:center; }
+  .logos-top.show { animation:tagin .8s cubic-bezier(.2,.8,.3,1) .1s forwards; }
+  .logos-top small { display:block; font-size:2vmin; font-weight:500; letter-spacing:.42em; color:#F4AE52; margin-top:1vmin; }
+  .logos-row { display:flex; align-items:center; gap:4vmin; }
+  .partner-logo {
+    height:26vmin; max-width:32vmin; object-fit:contain;
+    opacity:0; transform:translateY(40px) scale(.85);
+    animation:rise .7s cubic-bezier(.2,.9,.3,1.2) forwards;
+    filter:drop-shadow(0 8px 30px rgba(0,0,0,.4));
+  }
+  .logos-cap { margin-top:4vmin; font-size:2.6vmin; color:#94a3b8; letter-spacing:.3em; text-transform:uppercase; opacity:0; animation:fadein .8s ease 1.6s forwards; }
+
+  /* ── Scene Present ── */
+  .present-wrap { text-align:center; }
+  .present-small { font-size:3vmin; font-weight:600; color:#F4AE52; letter-spacing:.5em; text-transform:uppercase; opacity:0; animation:fadeupsmooth 1s cubic-bezier(.22,.9,.3,1) .3s forwards; }
+  .present-big {
+    font-size:9.5vmin; font-weight:900; font-style:italic; color:#fff; letter-spacing:-.02em;
+    opacity:0; transform:scale(.7);
+    background:linear-gradient(120deg,#F4AE52,#D4621A); -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:popbig .8s cubic-bezier(.2,.9,.3,1.3) .6s forwards;
+  }
+  .present-line { width:0; height:3px; margin:3vmin auto 0; background:linear-gradient(90deg,transparent,#F4AE52,#D4621A,transparent); transition:width 1.1s cubic-bezier(.22,.9,.3,1); }
+  .present-line.show { width:38vmin; }
+
+  /* ── Scene logo SIPMAS ── */
+  .sipmas-logo {
+    height:56vmin; max-width:90vmin; object-fit:contain;
+    opacity:0; transform:scale(.6);
+    animation:popbig .9s cubic-bezier(.2,.9,.3,1.3) .2s forwards;
+    filter:drop-shadow(0 20px 60px rgba(212,98,26,.35));
+  }
+  .sub {
+    margin-top:1.2vmin; font-size:7.5vmin; font-weight:800; letter-spacing:.65em;
+    color:#F4AE52; text-transform:uppercase; opacity:0;
+    animation:fadein .8s ease 1s forwards;
+  }
+
+  /* ── Scene tagline ── */
+  .tagline { font-size:5vmin; font-weight:700; color:#fff; text-align:center; max-width:80%; line-height:1.4; opacity:0; transform:translateY(30px); }
+  .tagline em { font-style:normal; background:linear-gradient(120deg,#F4AE52,#D4621A); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .tagline.show { animation:tagin .9s cubic-bezier(.2,.8,.3,1) forwards; }
+
+  /* ── Scene flow ── */
+  .flow { display:flex; align-items:center; gap:4vmin; }
+  .node {
+    padding:2vmin 3.5vmin; border-radius:1.5vmin; font-size:3vmin; font-weight:700; color:#fff;
+    background:rgba(255,255,255,.07); border:1px solid rgba(244,174,82,.35);
+    opacity:0; transform:translateY(30px);
+  }
+  .node.show { animation:nodein .6s cubic-bezier(.2,.8,.3,1) forwards; }
+  .arrow { font-size:4vmin; color:#F4AE52; opacity:0; }
+  .arrow.show { animation:fadein .5s ease forwards; }
+  .dots { display:flex; gap:1.5vmin; margin-top:3vmin; }
+  .dot { width:2.6vmin; height:2.6vmin; border-radius:50%; opacity:0; transform:scale(0); }
+  .dot.show { animation:pop .5s cubic-bezier(.3,1.4,.5,1) forwards; }
+  .dot.h { background:#22c55e; } .dot.k { background:#eab308; } .dot.m { background:#ef4444; }
+  .risk-label { margin-top:1.6vmin; font-size:2.6vmin; color:#cbd5e1; letter-spacing:.12em; opacity:0; }
+  .risk-label.show { animation:fadein .6s ease forwards; }
+  .flow-kicker { font-size:2.6vmin; font-weight:700; letter-spacing:.3em; color:#F4AE52; text-transform:uppercase; margin-bottom:3.5vmin; opacity:0; transform:translateY(20px); }
+  .flow-kicker.show { animation:tagin .7s cubic-bezier(.2,.8,.3,1) forwards; }
+  .flow-sub { margin-top:3vmin; font-size:2.6vmin; color:#cbd5e1; opacity:0; transform:translateY(20px); }
+  .flow-sub.show { animation:tagin .7s cubic-bezier(.2,.8,.3,1) forwards; }
+
+  /* ── Scene berita pendukung ── */
+  .berita-wrap { width:64vmin; }
+  .berita-head { text-align:center; margin-bottom:2.5vmin; }
+  .berita-kicker { font-size:2.2vmin; font-weight:700; letter-spacing:.35em; color:#F4AE52; text-transform:uppercase; opacity:0; animation:fadein .7s ease .2s forwards; }
+  .berita-title { font-size:4vmin; font-weight:800; color:#fff; margin-top:.8vmin; opacity:0; transform:translateY(24px); animation:tagin .8s cubic-bezier(.2,.8,.3,1) .5s forwards; }
+  .berita-title em { font-style:normal; background:linear-gradient(120deg,#F4AE52,#D4621A); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .berita-grid { display:flex; flex-direction:column; gap:2vmin; }
+  .berita-item {
+    border-radius:1.4vmin; overflow:hidden; position:relative;
+    box-shadow:0 20px 50px rgba(0,0,0,.5), 0 0 0 1px rgba(255,255,255,.08);
+    opacity:0; transform:translateY(40px);
+  }
+  .berita-item.show { animation:nodein .7s cubic-bezier(.2,.8,.3,1) forwards; }
+  .berita-item:nth-child(1) { margin-right: 9vmin; }
+  .berita-item:nth-child(2) { margin-left: 9vmin; }
+  .berita-item img { width:100%; height:auto; display:block; }
+  .berita-item .berita-cap {
+    position:absolute; left:0; right:0; bottom:0; padding:1.5vmin 2vmin;
+    background:linear-gradient(180deg, transparent, rgba(15,8,4,.92));
+    font-size:2vmin; font-weight:600; color:#e2e8f0; letter-spacing:.04em;
+  }
+
+  /* ── Scene showcase screenshot ── */
+  .showcase { width:80vmin; }
+  .browser { background:#0f172a; border-radius:1.2vmin; padding:1vmin 1vmin 0; box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 0 1px rgba(255,255,255,.08); overflow:hidden; }
+  .browser-bar { display:flex; align-items:center; gap:.8vmin; padding:.6vmin .8vmin; }
+  .browser-bar i { width:1.1vmin; height:1.1vmin; border-radius:50%; background:#475569; display:block; }
+  .browser-bar i:nth-child(1){background:#ef4444} .browser-bar i:nth-child(2){background:#eab308} .browser-bar i:nth-child(3){background:#22c55e}
+  .browser-bar span { margin-left:1vmin; font-size:1.8vmin; color:#64748b; background:rgba(255,255,255,.05); padding:.3vmin 1.5vmin; border-radius:999px; flex:1; text-align:center; }
+  .shot { width:100%; height:52vmin; object-fit:contain; display:block; background:#0b1220; opacity:0; }
+  .shot.show { animation:shotin .6s ease forwards; }
+  .shot-title { margin-top:2vmin; text-align:center; font-size:2.8vmin; font-weight:600; color:#fff; min-height:3.6vmin; opacity:0; line-height:1.45; }
+  .shot-title.show { animation:fadein .6s ease forwards; }
+  .shot-title small { display:block; font-size:2vmin; font-weight:400; color:#94a3b8; margin-top:.4vmin; }
+  @keyframes shotin { from { opacity:0; transform:translateY(24px) scale(.97); } to { opacity:1; transform:translateY(0) scale(1); } }
+
+  /* hierarchy diagram di dalam browser frame */
+  .shot-html { width:100%; min-height:34vmin; display:none; flex-direction:column; align-items:center; justify-content:center; gap:2.6vmin; background:#0b1220; padding:3vmin 2vmin; opacity:0; }
+  .shot-html.show { display:flex; animation:shotin .6s ease forwards; }
+  .hier-row { display:flex; align-items:center; gap:1.6vmin; }
+  .hier-chip {
+    padding:1.4vmin 2.6vmin; border-radius:1vmin; font-size:2.4vmin; font-weight:800; letter-spacing:.08em;
+    color:#fff; background:rgba(255,255,255,.07); border:1px solid rgba(244,174,82,.4);
+    white-space:nowrap;
+  }
+  .hier-chip.hot { background:linear-gradient(120deg,#F4AE52,#D4621A); border-color:transparent; }
+  .hier-arrow { color:#F4AE52; font-size:3vmin; font-weight:900; opacity:0; }
+  .hier-arrow.show { animation:fadein .5s ease forwards; }
+  .hier-chip { opacity:0; transform:translateY(24px) scale(.9); }
+  .hier-chip.show { animation:pop .6s cubic-bezier(.3,1.4,.5,1) forwards; }
+
+  /* ── Scene closing ── */
+  .end-logo { height:30vmin; max-width:55vmin; object-fit:contain; opacity:0; transform:scale(.7); filter:drop-shadow(0 16px 50px rgba(212,98,26,.35)); }
+  .end-logo.show { animation:popbig 1s cubic-bezier(.2,.9,.3,1.25) forwards; }
+  .closing { font-size:5.4vmin; font-weight:800; color:#fff; text-align:center; opacity:0; transform:translateY(30px); margin-top:3vmin; }
+  .closing.show { animation:tagin .9s cubic-bezier(.2,.8,.3,1) forwards; }
+  .closing small { display:block; margin-top:1.5vmin; font-size:2.8vmin; font-weight:500; color:#94a3b8; letter-spacing:.05em; }
+  .closing-line2 { color:#F4AE52 !important; font-weight:600; }
+  .hint { position:absolute; bottom:3vmin; font-size:1.6vmin; color:#475569; letter-spacing:.15em; }
+  #musicStatus { display:none; }
+
+
+
+  @keyframes rise    { to { opacity:1; transform:translateY(0) scale(1); } }
+  @keyframes fadein  { to { opacity:1; } }
+  @keyframes growx   { to { width:38vmin; } }
+  @keyframes tagin   { to { opacity:1; transform:translateY(0); } }
+  @keyframes nodein  { to { opacity:1; transform:translateY(0); } }
+  @keyframes pop     { to { opacity:1; transform:scale(1); } }
+  @keyframes popbig  { to { opacity:1; transform:scale(1); } }
+  @keyframes fadeupsmooth { 0% { opacity:0; transform:translateY(18px); filter:blur(6px); letter-spacing:.7em; } 100% { opacity:1; transform:translateY(0); filter:blur(0); letter-spacing:.5em; } }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="glow g1"></div><div class="glow g2"></div>
+
+  <!-- SCENE 0: 4 logo partner -->
+  <div class="scene active" id="s0">
+    <div class="logos-top" id="logosTop">Polri Bersama Masyarakat<small>Mewujudkan Kamtibmas yang Kokoh</small></div>
+    <div class="logos-row">
+      <img class="partner-logo" id="pl1" src="FOTO LOGO/BIK LOGO.png"  alt="BIK">
+      <img class="partner-logo" id="pl2" src="FOTO LOGO/BK LOGO.png"   alt="BK">
+      <img class="partner-logo" id="pl3" src="FOTO LOGO/LEMDIK LOGO.png" alt="LEMDIK">
+      <img class="partner-logo" id="pl4" src="FOTO LOGO/tribrata.png" alt="Tribrata">
+    </div>
+    <div class="logos-cap">Mendukung Kamtibmas Indonesia</div>
+  </div>
+
+  <!-- SCENE Present -->
+  <div class="scene" id="sp">
+    <div class="present-wrap">
+      <div class="present-small">Dipresentasikan oleh</div>
+      <div class="present-big">Siswa Bakomsus</div>
+      <div class="present-line"></div>
+    </div>
+  </div>
+
+  <!-- SCENE logo SIPMAS -->
+  <div class="scene" id="sl">
+    <img class="sipmas-logo" src="FOTO LOGO/LOGO SIPMAS.png" alt="SIPMAS">
+    <div class="sub">Early Warning</div>
+  </div>
+
+  <!-- SCENE tagline -->
+  <div class="scene" id="s2">
+    <div class="tagline" id="tag">Dari laporan pertama,<br><em>hingga respons pertama — dalam hitungan detik.</em></div>
+  </div>
+
+  <!-- SCENE flow -->
+  <div class="scene" id="s3">
+    <div class="flow-kicker" id="fk">Alur sederhana, dampak nyata</div>
+    <div class="flow">
+      <div class="node" id="n1">LAPORAN</div>
+      <div class="arrow" id="a1">→</div>
+      <div class="node" id="n2">ANALISIS</div>
+      <div class="arrow" id="a2">→</div>
+      <div class="node" id="n3">INDIKATOR</div>
+    </div>
+    <div class="dots">
+      <div class="dot h" id="d1"></div>
+      <div class="dot k" id="d2"></div>
+      <div class="dot m" id="d3"></div>
+    </div>
+    <div class="risk-label" id="rl">HIJAU &nbsp;·&nbsp; KUNING &nbsp;·&nbsp; MERAH</div>
+    <div class="flow-sub" id="fs">Laporan di lapangan berubah menjadi sinyal peringatan — tanpa menunggu esok.</div>
+  </div>
+
+  <!-- SCENE hirarki -->
+  <div class="scene" id="sHier">
+    <div class="flow-kicker" id="ht">Hirarki Cerdas</div>
+    <div class="hier-row" id="hrow" style="gap:2.2vmin">
+      <span class="hier-chip">AA</span><span class="hier-arrow">→</span>
+      <span class="hier-chip">PA</span><span class="hier-arrow">→</span>
+      <span class="hier-chip">HA</span><span class="hier-arrow">→</span>
+      <span class="hier-chip">SV</span><span class="hier-arrow">→</span>
+      <span class="hier-chip hot">END USER</span>
+    </div>
+    <div class="flow-sub" id="hs">Informasi naik sesuai jenjang — setiap laporan sampai ke orang yang tepat.</div>
+  </div>
+
+  <!-- SCENE berita pendukung -->
+  <div class="scene" id="sBerita">
+    <div class="berita-wrap">
+      <div class="berita-head">
+        <div class="berita-kicker">Sistem Pengamanan</div>
+        <div class="berita-title">Media Berita sebagai <em>Cover</em></div>
+      </div>
+      <div class="berita-grid">
+        <div class="berita-item" id="b1">
+          <img src="FOTO LOGO/BERITA 2 (1).png" alt="Berita 1">
+          <div class="berita-cap">Tampilan awal yang menyamarkan sistem di baliknya</div>
+        </div>
+        <div class="berita-item" id="b2">
+          <img src="FOTO LOGO/BERITA 2 (2).png" alt="Berita 2">
+          <div class="berita-cap">SISPAM — sistem pengamanan di balik cover berita</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCENE showcase: screenshot aplikasi -->
+  <div class="scene" id="sShow">
+    <div class="showcase">
+      <div class="browser">
+        <div class="browser-bar"><i></i><i></i><i></i><span>sipmas.id</span></div>
+        <img class="shot" id="shot" src="FOTO LOGO/dashboard superadmin.png" alt="">
+        <div class="shot-html" id="shotHtml"></div>
+      </div>
+      <div class="shot-title" id="shotTitle"></div>
+    </div>
+  </div>
+
+  <!-- SCENE closing -->
+  <div class="scene" id="s4">
+    <img class="end-logo" id="end-logo" src="FOTO LOGO/LOGO SIPMAS.png" alt="SIPMAS">
+    <div class="closing" id="clo">Terimakasih<small>SIPMAS Early Warning — Sistem Informasi Peringatan Dini Kamtibmas</small></div>
+  </div>
+
+  <div id="musicStatus" style="display:none"></div>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const scenes = ['s0','sp','sl','s2','s3','sHier','sBerita','sShow','s4'];
+let playing = true, paused = false, t0 = 0, pausedAt = 0;
+const fired = new Set();
+let rafId = null;
+
+// Showcase slides: [file|html, judul, sub]
+const SHOTS = [
+  ['dashboard superadmin.png', 'Dashboard End-User', 'Semua situasi kamtibmas dalam satu pandangan'],
+  ['input aa.png',             'Input Laporan AA',    'Petugas lapangan cukup lapor — sistem yang mencatat &amp; menganalisis'],
+  ['detail sto.png',           'Detail Laporan STO',  'Laporan harian jadi dokumen Word siap kirim — plus ringkasan WhatsApp'],
+  ['performa aa.png',          'Performa AA',         'Siapa rajin lapor, siapa tidak — terlihat jelas dalam grafik'],
+  ['performa PA.png',          'Performa PA',         'Setiap aksi &amp; penanganan atasan tercatat rapi'],
+  ['dashboard superadmin.png', 'Peringatan Dini',     'Laporan MERAH langsung menjadi sinyal bahaya di tangan atasan'],
+  ['WA JIKA LAPORAN MERAH LANGSUNG KE PIMPINAN.png', 'Detik-detik Menentukan', 'Laporan merah? Sistem otomatis meneruskan pesan ke WhatsApp pimpinan — keputusan cepat, tanpa menunggu laporan manual'],
+];
+const SHOT_MS = 5500;
+let shotIdx = 0;
+
+function show(id){ scenes.forEach(s => { const el = $(s); if (el) el.classList.toggle('active', s===id); }); }
+
+function showShot(i){
+  const [src, title, sub] = SHOTS[i % SHOTS.length];
+  const img = $('shot'), tt = $('shotTitle'), html = $('shotHtml');
+  img.classList.remove('show'); tt.classList.remove('show'); html.classList.remove('show');
+  html.innerHTML = '';
+  void img.offsetWidth;
+  if (src.startsWith('<')) {
+    html.innerHTML = src;
+    img.style.display = 'none';
+  } else {
+    img.src = 'FOTO LOGO/' + src;
+    img.style.display = 'block';
+  }
+  requestAnimationFrame(() => {
+    (src.startsWith('<') ? html : img).classList.add('show');
+    tt.innerHTML = title + '<small>' + sub + '</small>';
+    tt.classList.add('show');
+  });
+}
+function nextShot(){ shotIdx++; showShot(shotIdx); }
+
+function resetAnims(){
+  ['tag','clo','fk','fs','shotTitle','logosTop','ht','hs','end-logo'].forEach(i => { const el=$(i); if(el) el.classList.remove('show'); });
+  document.querySelectorAll('#hrow > *').forEach(el => el.classList.remove('show'));
+  ['n1','n2','n3','a1','a2','d1','d2','d3','rl','b1','b2'].forEach(i => $(i).classList.remove('show'));
+  ['berita-kicker','berita-title'].forEach(cid => {
+    const el = document.querySelector('.'+cid); if(!el) return;
+    el.style.animation='none'; void el.offsetWidth; el.style.animation='';
+  });
+  // replay partner logo animations
+  ['pl1','pl2','pl3','pl4'].forEach((id,i) => {
+    const el = $(id); el.style.animation='none'; void el.offsetWidth;
+    el.style.animation=''; el.style.animationDelay = (0.2 + i*0.35) + 's';
+  });
+  document.querySelector('.logos-cap').style.animation='none';
+  void document.querySelector('.logos-cap').offsetWidth;
+  document.querySelector('.logos-cap').style.animation='';
+  // replay present + sipmas logo
+  ['present-small','present-big','sipmas-logo','sub'].forEach(cid => {
+    const el = document.querySelector('.'+cid); if(!el) return;
+    el.style.animation='none'; void el.offsetWidth; el.style.animation='';
+  });
+  const pl = document.querySelector('.present-line');
+  if (pl) pl.classList.remove('show');
+}
+
+// ── Timeline datar: semua event dengan waktu absolut (ms) ──
+const T = [];
+function at(ms, fn){ T.push({ ms, fn }); }
+
+function buildTimeline(){
+  T.length = 0; fired.clear();
+  at(0,     () => { resetAnims(); $('logosTop').classList.add('show'); show('s0'); });
+  at(5200,  () => show('sp'));
+  at(6700,  () => document.querySelector('.present-line').classList.add('show'));
+  at(8700,  () => show('sl'));
+  at(12400, () => { show('s2'); $('tag').classList.add('show'); });
+  at(15600, () => {
+    show('s3');
+    at(15700, () => $('fk').classList.add('show'));
+    at(15800, () => $('n1').classList.add('show'));
+    at(16500, () => $('a1').classList.add('show'));
+    at(17000, () => $('n2').classList.add('show'));
+    at(17900, () => $('a2').classList.add('show'));
+    at(18300, () => $('n3').classList.add('show'));
+    at(19100, () => $('d1').classList.add('show'));
+    at(19400, () => $('d2').classList.add('show'));
+    at(19700, () => $('d3').classList.add('show'));
+    at(20300, () => $('rl').classList.add('show'));
+    at(22000, () => $('fs').classList.add('show'));
+  });
+  at(24000, () => {
+    show('sHier');
+    at(24250, () => $('ht').classList.add('show'));
+    document.querySelectorAll('#hrow > *').forEach((el, i) => {
+      at(24600 + i * 480, () => el.classList.add('show'));
+    });
+    at(27900, () => $('hs').classList.add('show'));
+  });
+  at(30500, () => {
+    show('sBerita');
+    at(30800, () => $('b1').classList.add('show'));
+    at(31200, () => $('b2').classList.add('show'));
+  });
+  // Showcase: screenshot @5,5 detik
+  const SHOW_T = 33500;
+  at(SHOW_T, () => {
+    show('sShow');
+    shotIdx = 0; showShot(0);
+    for (let i = 1; i < SHOTS.length; i++) {
+      at(SHOW_T + SHOT_MS * i, () => nextShot());
+    }
+  });
+  at(SHOW_T + SHOT_MS * SHOTS.length + 800, () => { show('s4'); $('end-logo').classList.add('show'); $('clo').classList.add('show'); });
+}
+const DURATION = 33500 + 5500 * SHOTS.length + 9500; // ~81,5 dtk
+
+// Waktu mulai tiap scene (ms) — untuk navigasi keyboard
+const SCENE_TIMES = [
+  ['s0', 0], ['sp', 5200], ['sl', 8700], ['s2', 12400],
+  ['s3', 15600], ['sHier', 24000], ['sBerita', 30500], ['sShow', 33500], ['s4', 73200],
+];
+
+function elapsed(){ return paused ? pausedAt : performance.now() - t0; }
+
+// Lompat ke waktu tertentu (ms) — replay event sampai titik itu
+function jumpTo(ms){
+  ms = Math.max(0, Math.min(ms, DURATION - 1));
+  buildTimeline();
+  resetAnims();
+  paused = false; pausedAt = 0;
+  t0 = performance.now() - ms;
+  setPausedCss(false);
+  cancelAnimationFrame(rafId);
+  tick();
+}
+
+function navScene(dir){
+  const el = elapsed();
+  // Di dalam showcase → panah navigasi per slide screenshot
+  if (el >= 33500 && el < 33500 + SHOT_MS * SHOTS.length) {
+    if (dir > 0 && shotIdx === SHOTS.length - 1) {
+      // slide terakhir → lompat ke scene berikutnya (closing)
+      jumpTo(SCENE_TIMES[SCENE_TIMES.length - 1][1]);
+      return;
+    }
+    shotIdx = (shotIdx + dir + SHOTS.length) % SHOTS.length;
+    showShot(shotIdx);
+    return;
+  }
+  const idx = SCENE_TIMES.findIndex(([s, t]) => el < t);
+  let target;
+  if (dir > 0) {
+    target = idx === -1 ? 0 : SCENE_TIMES[idx][1];       // di akhir → loop ke awal
+  } else {
+    // scene aktif = scene terakhir yang sudah mulai
+    let cur = 0;
+    SCENE_TIMES.forEach(([s, t], i) => { if (el >= t) cur = i; });
+    target = SCENE_TIMES[Math.max(0, cur - 1)][1];
+  }
+  jumpTo(target);
+}
+
+function tick(){
+  if (!playing) return;
+  const el = elapsed();
+  for (const ev of T) {
+    if (el >= ev.ms && !fired.has(ev)) { fired.add(ev); ev.fn(); }
+  }
+  if (el >= DURATION) { play(); return; }
+  rafId = requestAnimationFrame(tick);
+}
+
+function setPausedCss(p){ document.getAnimations().forEach(a => p ? a.pause() : a.play()); }
+
+function play(){
+  buildTimeline();
+  resetAnims();
+  paused = false; pausedAt = 0;
+  t0 = performance.now();
+  setPausedCss(false);
+  cancelAnimationFrame(rafId);
+  tick();
+}
+
+function togglePause(){
+  if (!playing) return;
+  if (paused) {
+    t0 += performance.now() - pausedAt;   // majukan t0 sebesar durasi pause
+    paused = false; pausedAt = 0;
+    setPausedCss(false);
+  } else {
+    paused = true; pausedAt = elapsed();
+    setPausedCss(true);
+  }
+}
+
+// ── Musik ambient generatif (Web Audio API) ──
+let actx = null, musicOn = true, musicStarted = false;
+
+function mstat(t){ const el=document.getElementById('musicStatus'); if(el) el.textContent='MUSIK: '+t; }
+
+function startMusic(){
+  if (musicStarted) { if (actx && actx.state==='suspended') actx.resume(); return; }
+  musicStarted = true;
+  try {
+    actx = new (window.AudioContext || window.webkitAudioContext)();
+    mstat('init');
+    if (actx.state === 'suspended') actx.resume();
+    const master = actx.createGain();
+    master.gain.value = 0.0;
+    master.connect(actx.destination);
+    master.gain.linearRampToValueAtTime(1.0, actx.currentTime + 2.5);
+
+    // Drone rendah konstan (dasar sinematik)
+    [55, 110, 164.81].forEach(f => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, actx.currentTime);
+      g.gain.linearRampToValueAtTime(0.1, actx.currentTime + 3);
+      o.connect(g); g.connect(master);
+      o.start();
+    });
+
+    // Pad sinematik: Am – F – C – G, tiap ~7 dtk
+    const chords = [
+      [110.00, 130.81, 164.81, 220.00],  // Am
+      [87.31,  110.00, 130.81, 174.61],  // F
+      [130.81, 164.81, 196.00, 261.63],  // C
+      [98.00,  123.47, 146.83, 196.00],  // G
+    ];
+    // Arpeggio sparkle pelan (bell-like)
+    const arp = [440.00, 523.25, 659.25, 880.00, 659.25, 523.25];
+    let chordIdx = 0, arpIdx = 0;
+
+    function padNote(freq, when, dur){
+      [-5, 5].forEach(det => {
+        const o = actx.createOscillator(), g = actx.createGain();
+        o.type = 'triangle';
+        o.frequency.value = freq;
+        o.detune.value = det;
+        g.gain.setValueAtTime(0, when);
+        g.gain.linearRampToValueAtTime(0.2, when + 0.4);
+        g.gain.setValueAtTime(0.2, when + dur * 0.55);
+        g.gain.linearRampToValueAtTime(0.0001, when + dur);
+        o.connect(g); g.connect(master);
+        o.start(when); o.stop(when + dur + 0.1);
+      });
+    }
+
+    function bell(freq, when){
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine';
+      o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, when);
+      g.gain.exponentialRampToValueAtTime(0.1, when + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, when + 1.6);
+      o.connect(g); g.connect(master);
+      o.start(when); o.stop(when + 1.7);
+    }
+
+    function scheduleChord(){
+      if (!musicOn || !actx) return;
+      const t = actx.currentTime + 0.1;
+      const dur = 7.2;
+      chords[chordIdx % chords.length].forEach(f => padNote(f, t, dur));
+      // 4 sparkle per chord
+      for (let i = 0; i < 4; i++) {
+        bell(arp[arpIdx % arp.length] * 2, t + 0.6 + i * 1.5);
+        arpIdx++;
+      }
+      chordIdx++;
+      setTimeout(scheduleChord, dur * 1000 - 400);
+    }
+    scheduleChord();
+
+    // Pulse dalam tiap 1,8 detik
+    function pulse(){
+      if (!musicOn || !actx) return;
+      const t = actx.currentTime;
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine'; o.frequency.setValueAtTime(65.41, t);
+      o.frequency.exponentialRampToValueAtTime(55, t + 0.4);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.22, t + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.8);
+      o.connect(g); g.connect(master);
+      o.start(t); o.stop(t + 0.9);
+      setTimeout(pulse, 1800);
+    }
+    pulse();
+
+    window._musicMaster = master;
+    mstat(musicOn ? 'ON' : 'OFF');
+  } catch(e) { console.error('music error', e); mstat('ERROR'); }
+}
+
+function testBeep(){
+  if (!actx) startMusic();
+  if (!actx) return;
+  if (actx.state === 'suspended') actx.resume();
+  const t = actx.currentTime;
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = 'sine'; o.frequency.value = 440;
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(0.5, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
+  o.connect(g); g.connect(actx.destination);
+  o.start(t); o.stop(t + 0.7);
+}
+
+function toggleMusic(){
+  if (!actx) { startMusic(); return; }
+  if (actx.state === 'suspended') actx.resume();
+  musicOn = !musicOn;
+  if (window._musicMaster) {
+    window._musicMaster.gain.linearRampToValueAtTime(musicOn ? 1.0 : 0.0001, actx.currentTime + 0.4);
+  }
+  mstat(musicOn ? 'ON' : 'OFF');
+}
+
+document.addEventListener('keydown', e => {
+  if (e.code === 'Space') { e.preventDefault(); play(); }
+  if (e.code === 'KeyP') togglePause();
+  if (e.code === 'KeyM') toggleMusic();
+  if (e.code === 'KeyB') testBeep();
+  if (e.code === 'ArrowRight') { e.preventDefault(); navScene(1); }
+  if (e.code === 'ArrowLeft')  { e.preventDefault(); navScene(-1); }
+  startMusic();
+});
+document.addEventListener('click', () => {
+  // Interaksi pertama membuat/mengaktifkan audio (aturan autoplay browser),
+  // jangan sampai ikut mem-pause animasi.
+  if (!actx || actx.state === 'suspended') { startMusic(); return; }
+  togglePause(); startMusic();
+});
+document.addEventListener('keydown', e => {
+  // Gesture keyboard apa pun → pastikan audio aktif
+  if (!actx || actx.state === 'suspended') startMusic();
+});
+play();
+</script>
+</body>
+</html>
