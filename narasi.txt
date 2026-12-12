@@ -1,0 +1,18 @@
+# Naskah voice over SIPMAS — format: start_ms|teks
+# Waktu start disesuaikan agar tidak overlap antar segmen
+
+0|Selamat datang dalam presentasi SIPMAS.
+5200|Oleh siswa Bakomsus.
+8000|SIPMAS Early Warning — peringatan dini kamtibmas.
+12500|Dari laporan hingga respons pertama.
+15600|Alurnya sederhana: laporan dianalisis sistem, lalu menjadi indikator — hijau, kuning, merah.
+24000|Laporan naik jenjang — AA, PA, HA, SV — sampai end user.
+30700|Menyamar jadi cover berita.
+33500|Dashboard end-user: seluruh situasi kamtibmas dalam satu pandangan.
+39000|Petugas cukup melapor — sistem yang mencatat dan menganalisis.
+44500|Laporan harian jadi dokumen Word siap kirim, plus ringkasan WhatsApp.
+50000|Performa AA terlihat jelas — siapa rajin, siapa tidak.
+55500|Setiap aksi dan penanganan atasan tercatat rapi.
+61000|Laporan merah langsung jadi sinyal bahaya di tangan atasan.
+66500|Laporan merah otomatis diteruskan ke WhatsApp pimpinan.
+73200|Itulah SIPMAS — dari laporan pertama hingga respons pertama, dalam hitungan detik. Terima kasih.
